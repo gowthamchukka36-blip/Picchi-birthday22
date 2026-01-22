@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Scene 8 – Gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #0f0f1a, #1a1a2e);
+    color: white;
+  }
+
+  h1 {
+    text-align: center;
+    margin: 24px 0;
+    font-weight: 600;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    padding: 20px;
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #111;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  .card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .card:hover img {
+    transform: scale(1.08);
+  }
+
+  .caption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  }
+
+  .upload {
+    display: flex;
+    justify-content: center;
+    margin: 20px;
+  }
+
+  button {
+    background: #ff6ec7;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  button:hover {
+    opacity: 0.85;
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    max-width: 90%;
+    max-height: 90%;
+    animation: scaleIn 0.3s ease;
+  }
+
+  .modal-content img {
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Our Memories ✨</h1>
+
+<div class="upload">
+  <button onclick="fileInput.click()">📷 Add Photo</button>
+  <input type="file" id="fileInput" accept="image/*" multiple />
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <span class="close" onclick="closeModal()">✕</span>
+  <div class="modal-content">
+    <img id="modalImage" />
+  </div>
+</div>
+
+<script>
+  const gallery = document.getElementById("gallery");
+  const modal = document.getElementById("modal");
+  const modalImage = document.getElementById("modalImage");
+  const fileInput = document.getElementById("fileInput");
+
+  const images = [
+    { url: "https://picsum.photos/400/500?1", caption: "My cutie 💕" },
+    { url: "https://picsum.photos/400/500?2", caption: "So adorable 🌙" },
+    { url: "https://picsum.photos/400/500?3", caption: "Playful moments ✨" },
+    { url: "https://picsum.photos/400/500?4", caption: "Beautiful you 🎀" },
+    { url: "https://picsum.photos/400/500?5", caption: "Butterfly queen 🦋" },
+    { url: "https://picsum.photos/400/500?6", caption: "Precious details 💖" },
+    { url: "https://picsum.photos/400/500?7", caption: "Confident & gorgeous 🌟" },
+    { url: "https://picsum.photos/400/500?8", caption: "Cute hands 💅" },
+    { url: "https://picsum.photos/400/500?9", caption: "Always stunning 💫" }
+  ];
+
+  function renderGallery() {
+    gallery.innerHTML = "";
+    images.forEach(img => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${img.url}" />
+        <div class="caption">${img.caption}</div>
+      `;
+      card.onclick = () => openModal(img.url);
+      gallery.appendChild(card);
+    });
+  }
+
+  function openModal(src) {
+    modalImage.src = src;
+    modal.classList.add("active");
+  }
+
+  function closeModal() {
+    modal.classList.remove("active");
+  }
+
+  fileInput.addEventListener("change", e => {
+    [...e.target.files].forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        images.unshift({
+          url: ev.target.result,
+          caption: "New memory 💖"
+        });
+        renderGallery();
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  renderGallery();
+</script>
+
+</body>
+</html>
